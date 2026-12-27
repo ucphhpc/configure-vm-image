@@ -43,8 +43,7 @@ def get_memory_slice(available_memory_divisor=4, expected_units="mib"):
 def get_cpus_slice(core_count_divisor=2):
     available_cpus = os.cpu_count()
     cpus_slice = int(available_cpus / core_count_divisor)
-    if cpus_slice < 2:
-        cpus_slice = 2
+    cpus_slice = max(cpus_slice, 2)
     return cpus_slice
 
 
@@ -101,7 +100,8 @@ class AsyncConfigureTestContext:
         }
 
         self.image = join(
-            self.test_tmp_directory, "{}.{}".format(TEST_IMAGE_NAME, TEST_IMAGE_FORMAT)
+            self.test_tmp_directory,
+            "{}.{}".format(TEST_IMAGE_NAME, TEST_IMAGE_FORMAT),
         )
         if not exists(self.image):
             checksum_file_path = join(

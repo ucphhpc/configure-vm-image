@@ -5,7 +5,6 @@ from configure_vm_image.common.codes import SUCCESS
 
 
 class TestCLIBase(unittest.TestCase):
-
     def test_cli_help(self):
         return_code = None
         try:

@@ -3,7 +3,10 @@ import random
 import unittest
 
 from configure_vm_image.common.codes import SUCCESS
-from configure_vm_image.common.defaults import CONFIGURE_VM_MACHINE, CPU_ARCHITECTURE
+from configure_vm_image.common.defaults import (
+    CONFIGURE_VM_MACHINE,
+    CPU_ARCHITECTURE,
+)
 from configure_vm_image.configure import configure_vm_image
 from configure_vm_image.utils.io import chown, copy, exists, join, remove
 from tests.context import AsyncConfigureTestContext
@@ -58,7 +61,9 @@ class AsyncTestImageConfiguration(unittest.IsolatedAsyncioTestCase):
     async def test_basic_configure(self):
         return_code, msg = await configure_vm_image(
             self.image_to_configure,
-            network_config_path=join(self.cloud_init_directory, "network-config"),
+            network_config_path=join(
+                self.cloud_init_directory, "network-config"
+            ),
             user_data_path=join(self.cloud_init_directory, "user-data"),
             cloud_init_iso_output_path=join(
                 self.cloud_init_output_directory, f"{self.seed}-cidata.iso"
@@ -81,7 +86,9 @@ class AsyncTestImageConfiguration(unittest.IsolatedAsyncioTestCase):
 
         return_code, msg = await configure_vm_image(
             self.image_to_configure,
-            network_config_path=join(self.cloud_init_directory, "network-config"),
+            network_config_path=join(
+                self.cloud_init_directory, "network-config"
+            ),
             user_data_path=join(self.cloud_init_directory, "user-data"),
             cloud_init_iso_output_path=join(
                 self.cloud_init_output_directory, f"{self.seed}-cidata.iso"
@@ -98,7 +105,9 @@ class AsyncTestImageConfiguration(unittest.IsolatedAsyncioTestCase):
     async def test_basic_configure_with_remove_options(self):
         return_code, msg = await configure_vm_image(
             self.image_to_configure,
-            network_config_path=join(self.cloud_init_directory, "network-config"),
+            network_config_path=join(
+                self.cloud_init_directory, "network-config"
+            ),
             user_data_path=join(self.cloud_init_directory, "user-data"),
             cloud_init_iso_output_path=join(
                 self.cloud_init_output_directory, f"{self.seed}-cidata.iso"

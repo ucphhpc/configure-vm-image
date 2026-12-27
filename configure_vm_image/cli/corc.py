@@ -31,7 +31,8 @@ def corc_configure_vm_cli_exec(args):
         "config_vendor_data_path", os.path.join(CLOUD_INIT_DIR, "vendor-data")
     )
     config_network_config_path = args.get(
-        "config_network_config_path", os.path.join(CLOUD_INIT_DIR, "network-config")
+        "config_network_config_path",
+        os.path.join(CLOUD_INIT_DIR, "network-config"),
     )
     cloud_init_iso_output_path = args.get(
         "cloud_init_iso_output_path", os.path.join(CLOUD_INIT_DIR, "cidata.iso")

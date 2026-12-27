@@ -36,19 +36,19 @@ def __format_output__(output, to_format="str"):
 def __extract_results__(result):
     command_results = {"output": "", "error": "", "returncode": 1}
     if hasattr(result, "args"):
-        command_results.update({"command": " ".join((getattr(result, "args")))})
+        command_results.update({"command": " ".join(result.args)})
     if hasattr(result, "returncode"):
-        command_results.update({"returncode": getattr(result, "returncode")})
+        command_results.update({"returncode": result.returncode})
     if hasattr(result, "stderr"):
-        command_results.update({"error": getattr(result, "stderr")})
+        command_results.update({"error": result.stderr})
     if hasattr(result, "stdout"):
-        command_results.update({"output": getattr(result, "stdout")})
+        command_results.update({"output": result.stdout})
     if hasattr(result, "wait"):
-        command_results.update({"wait": getattr(result, "wait")})
+        command_results.update({"wait": result.wait})
     if hasattr(result, "communicate"):
-        command_results.update({"communicate": getattr(result, "communicate")})
+        command_results.update({"communicate": result.communicate})
     if hasattr(result, "kill"):
-        command_results.update({"kill": getattr(result, "kill")})
+        command_results.update({"kill": result.kill})
     return command_results
 
 
@@ -87,12 +87,16 @@ def run(cmd, output_format="str", **run_kwargs):
 
     result = __extract_results__(raw_results)
     if result["error"]:
-        formatted_error = __format_output__(result["error"], to_format=output_format)
+        formatted_error = __format_output__(
+            result["error"], to_format=output_format
+        )
         if formatted_error:
             return_values["error"] = formatted_error
 
     if result["output"]:
-        formatted_output = __format_output__(result["output"], to_format=output_format)
+        formatted_output = __format_output__(
+            result["output"], to_format=output_format
+        )
         if formatted_output:
             return_values["output"] = formatted_output
 

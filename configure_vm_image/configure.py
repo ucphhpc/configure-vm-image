@@ -145,7 +145,9 @@ def prepare_vm_orchestrator_args(
     prepared_orchestrator_args = []
     if orchestrator == VM_ORCHESTRATOR_LIBVIRT_PROVIDER:
         prepared_orchestrator_args.extend(["instance", "create"])
-        if orchestrator_args is not None and isinstance(orchestrator_args, list):
+        if orchestrator_args is not None and isinstance(
+            orchestrator_args, list
+        ):
             prepared_orchestrator_args.extend(orchestrator_args)
 
         if vm_orchestrator_kwargs is not None and isinstance(
@@ -164,7 +166,10 @@ def prepare_vm_orchestrator_args(
 
 
 async def configure_vm(
-    vm_orchestrator, vm_orchestrator_args=None, template_path=None, template_kwargs=None
+    vm_orchestrator,
+    vm_orchestrator_args=None,
+    template_path=None,
+    template_kwargs=None,
 ):
     """This launches a subprocess that configures the VM image on boot."""
     create_command = [vm_orchestrator]
@@ -178,7 +183,9 @@ async def configure_vm(
     if template_kwargs is not None and isinstance(template_kwargs, dict):
         create_command.extend(["--extra-template-path-values"])
         create_command.append(
-            ",".join([f"{key}={value}" for key, value in template_kwargs.items()])
+            ",".join(
+                [f"{key}={value}" for key, value in template_kwargs.items()]
+            )
         )
 
     create_success, create_result = run(create_command, output_format="json")
@@ -188,7 +195,7 @@ async def configure_vm(
     if not isinstance(create_result, dict):
         return False, create_result
 
-    if "error" in create_result and create_result["error"]:
+    if create_result.get("error"):
         return False, create_result["error"]
 
     if "output" in create_result and not create_result["output"]:
@@ -221,7 +228,9 @@ async def configure_vm(
 
 async def configure_image(vm_orchestrator, **kwargs):
     """Configures the image using the configuration path"""
-    configure_result, configure_msg = await configure_vm(vm_orchestrator, **kwargs)
+    configure_result, configure_msg = await configure_vm(
+        vm_orchestrator, **kwargs
+    )
     if not configure_result:
         return False, configure_msg
     return configure_result, configure_msg
@@ -349,14 +358,22 @@ async def configure_vm_image(
             [
                 "Using the following paths to configure the given image",
                 "Cloud-init data configuration path: {}".format(user_data_path),
-                "Cloud-init meta data configuration path: {}".format(meta_data_path),
+                "Cloud-init meta data configuration path: {}".format(
+                    meta_data_path
+                ),
                 "Cloud-init vendor data configuration path: {}".format(
                     vendor_data_path
                 ),
-                "Cloud-init network configuration path: {}".format(network_config_path),
-                "Cloud-init output iso path: {}".format(cloud_init_iso_output_path),
+                "Cloud-init network configuration path: {}".format(
+                    network_config_path
+                ),
+                "Cloud-init output iso path: {}".format(
+                    cloud_init_iso_output_path
+                ),
                 "Configure VM log path: {}".format(configure_vm_log_path),
-                "Configure VM template path: {}".format(configure_vm_template_path),
+                "Configure VM template path: {}".format(
+                    configure_vm_template_path
+                ),
             ]
         )
         response["verbose_outputs"] = verbose_outputs
@@ -447,7 +464,12 @@ async def configure_vm_image(
             )
         )
 
-    if user_data_path or meta_data_path or vendor_data_path or network_config_path:
+    if (
+        user_data_path
+        or meta_data_path
+        or vendor_data_path
+        or network_config_path
+    ):
         generated_result, generated_msg = generate_image_configuration(
             cloud_init_iso_output_path,
             user_data_path=user_data_path,
@@ -486,7 +508,9 @@ async def configure_vm_image(
             )
         incrementer += 1
     if verbose:
-        verbose_outputs.append(f"Generated new log file path: {configure_vm_log_path}")
+        verbose_outputs.append(
+            f"Generated new log file path: {configure_vm_log_path}"
+        )
         verbose_outputs.append(
             f"Using the VM template description: {configure_vm_template_path}"
         )
@@ -506,12 +530,18 @@ async def configure_vm_image(
     # Only add the cd_iso_path to the template values if the cloud-init iso image has been generated
     if exists(cloud_init_iso_output_path):
         if "cd_iso_path" not in configure_vm_template_values:
-            configure_vm_template_values["cd_iso_path"] = cloud_init_iso_output_path
+            configure_vm_template_values["cd_iso_path"] = (
+                cloud_init_iso_output_path
+            )
     if "configure_vm_log_path" not in configure_vm_template_values:
-        configure_vm_template_values["configure_vm_log_path"] = configure_vm_log_path
+        configure_vm_template_values["configure_vm_log_path"] = (
+            configure_vm_log_path
+        )
 
     # Prepare the orchestrator
-    vm_orchestrator = discover_vm_orchestrator(orchestrator=configure_vm_orchestrator)
+    vm_orchestrator = discover_vm_orchestrator(
+        orchestrator=configure_vm_orchestrator
+    )
 
     vm_orchestrator_args = prepare_vm_orchestrator_args(
         vm_orchestrator, orchestrator_args=[configure_vm_name, image_path]
@@ -533,7 +563,9 @@ async def configure_vm_image(
         return CONFIGURE_IMAGE_ERROR, response
 
     if verbose:
-        verbose_outputs.append("Waiting for the configuration process to finish")
+        verbose_outputs.append(
+            "Waiting for the configuration process to finish"
+        )
 
     if not exists(configure_vm_log_path):
         response["msg"] = PATH_NOT_FOUND_ERROR_MSG.format(
@@ -545,7 +577,8 @@ async def configure_vm_image(
     if exists(cloud_init_iso_output_path):
         # Expect cloud-init to run
         finished = finished_configure(
-            configure_vm_log_path, line_finished_markers=["Cloud-init v", "finished at"]
+            configure_vm_log_path,
+            line_finished_markers=["Cloud-init v", "finished at"],
         )
     else:
         # Just expect a normal boot
@@ -584,7 +617,9 @@ async def configure_vm_image(
         # https://github.com/rasmunk/libvirt_provider/blob/b90780f23aaa8f86ef1dc3142f996e7e6b30c0c3/libvirt_provider/cli/parsers/instance.py#L189
         remove_args = ["--flags"] + user_options
     if verbose:
-        verbose_outputs.append(f"Using the configure vm removal options: {remove_args}")
+        verbose_outputs.append(
+            f"Using the configure vm removal options: {remove_args}"
+        )
 
     remove, remove_msg = vm_action("remove", configured_id, *remove_args)
     if not remove:

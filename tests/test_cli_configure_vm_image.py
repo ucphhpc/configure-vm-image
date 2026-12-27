@@ -4,7 +4,10 @@ import unittest
 
 from configure_vm_image.cli.configure_image import main
 from configure_vm_image.common.codes import SUCCESS
-from configure_vm_image.common.defaults import CONFIGURE_VM_MACHINE, CPU_ARCHITECTURE
+from configure_vm_image.common.defaults import (
+    CONFIGURE_VM_MACHINE,
+    CPU_ARCHITECTURE,
+)
 from configure_vm_image.utils.io import chown, copy, exists, join, remove
 from tests.context import AsyncConfigureTestContext
 from tests.utils import get_current_user_gid, get_current_user_uid

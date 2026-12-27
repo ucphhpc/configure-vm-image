@@ -10,12 +10,10 @@ class PositionalArgumentsAction(argparse.Action):
         super().__init__(option_strings, dest, **kwargs)
 
     def __call__(self, parser, namespace, values, option_string=None):
-        if not hasattr(namespace, "positional_arguments") or not getattr(
-            namespace, "positional_arguments"
-        ):
-            setattr(namespace, "positional_arguments", [values])
+        if not hasattr(namespace, "positional_arguments") or not namespace.positional_arguments:
+            namespace.positional_arguments = [values]
         else:
-            getattr(namespace, "positional_arguments").append(values)
+            namespace.positional_arguments.append(values)
 
 
 class KeyValueAction(argparse.Action):

@@ -27,7 +27,9 @@ def load(path, mode="r", readlines=False, handler=None, **load_kwargs):
     return False
 
 
-def write(path, content, mode="w", mkdirs=False, handler=None, **handler_kwargs):
+def write(
+    path, content, mode="w", mkdirs=False, handler=None, **handler_kwargs
+):
     dir_path = os.path.dirname(path)
     if not os.path.exists(dir_path) and mkdirs:
         if not makedirs(dir_path):
@@ -38,8 +40,7 @@ def write(path, content, mode="w", mkdirs=False, handler=None, **handler_kwargs)
                 handler.dump(content, fh, **handler_kwargs)
             else:
                 if isinstance(content, (list, set)):
-                    for line in content:
-                        fh.write(line)
+                    fh.writelines(content)
                 else:
                     fh.write(content)
         return True
