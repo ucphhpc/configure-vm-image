@@ -34,8 +34,9 @@ or by cloning the repository and running the following command in the root direc
 
     make install
 
-If no argument is given to the ``make install`` command, the package will be installed inside a virtual environment called ``venv`` in the root directory of the package.
-The ``VENV_NAME`` argument can be used to specify a different name for the virtual environment inwhich the package is installed.
+The package is installed inside a virtual environment called ``envhelp/venv`` in the root directory of the package.
+Dependency installations are reused while their stamp files in ``envhelp`` exist; changes to requirements files are not detected automatically.
+After changing ``requirements.txt``, ``requirements-dev.txt``, or ``tests/requirements.txt``, remove the corresponding ``envhelp/*-requirements.depends`` stamp or run ``make clean`` to force reinstallation.
 
 -----
 Usage
