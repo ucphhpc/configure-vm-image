@@ -39,9 +39,10 @@ setup(
     url="https://github.com/ucphhpc/configure-vm-image",
     license="MIT",
     keywords=["Virtual Machine", "VM", "Images"],
-    install_requires=read_req("requirements.txt"),
+    install_requires=read_req("requirements/local-requirements.txt"),
     extras_require={
-        "dev": read_req("requirements-dev.txt"),
+        "prod": read_req("requirements/prod-requirements.txt"),
+        "dev": read_req("requirements/dev-requirements.txt"),
     },
     entry_points={
         "console_scripts": [

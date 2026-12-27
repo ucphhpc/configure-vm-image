@@ -173,7 +173,18 @@ configure-images/
 
 .vscode/
 
+.ruff_cache/
+
 # Ignore the cloud-init directory
 cloud-init/
 
+tmp/
+
 tests/tmp
+
+# Environment setup
+/envhelp/venv
+/envhelp/local.depends
+/envhelp/dev-requirements.depends
+/envhelp/test-requirements.depends
+/envhelp/prod-requirements.depends

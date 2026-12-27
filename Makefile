@@ -1,9 +1,12 @@
 
 OWNER:=rasmunk
 PACKAGE_NAME=configure-vm-image
-PACKAGE_NAME_FORMATTED=$(subst -,_,${PACKAGE_NAME})
+PACKAGE_NAME_fmtTED=$(subst -,_,${PACKAGE_NAME})
 CONFIGURE_IMAGES_DIR=configure-images
 ARGS=
+
+ENVHELP_DIR=./envhelp
+LOCAL_PYTHON_BIN=${ENVHELP_DIR}/lpython
 
 .PHONY: all
 all: init install-dep install
@@ -13,81 +16,91 @@ init:
 	mkdir -p ${CONFIGURE_IMAGES_DIR}
 
 .PHONY: clean
-clean:
-	${MAKE} distclean
-	${MAKE} venv-clean
-	rm -fr ${CONFIGURE_IMAGES_DIR}
-	rm -fr .env
-	rm -fr .pytest_cache
-	rm -fr tests/__pycache__
+clean: distclean
+	@rm -f ./envhelp/local.depends
+	@rm -f ./envhelp/dev-requirements.depends
+	@rm -f ./envhelp/test-requirements.depends
+	@rm -f ./envhelp/prod-requirements.depends
+	@rm -rf ./envhelp/venv
+	@rm -rf ./envhelp/output
+	@rm -rf ./envhelp/staging
+	@rm -rf ./public/build
 
-.PHONY: format
-format: install-dev
-	isort --profile black .
-	black --line-length=88 --target-version=py312 .
+.PHONY: fmt
+fmt: ./envhelp/local.depends
+	make fmt-py
 
-.PHONY: formatcheck
-formatcheck:
-	flake8
+.PHONY: fmt-py
+fmt-py: ./envhelp/dev-requirements.depends
+# https://docs.astral.sh/ruff/formatter/#sorting-imports
+# Sort the imports first and then reformat
+	@$(LOCAL_PYTHON_BIN) -m ruff check --select I --fix .
+	@$(LOCAL_PYTHON_BIN) -m ruff format .
+
+.PHONY: lint
+lint: ./envhelp/local.depends
+	make lint-py
+
+.PHONY: lint-py
+lint-py: ./envhelp/local.depends ./envhelp/dev-requirements.depends
+	@$(LOCAL_PYTHON_BIN) -m ruff check .
+
+.PHONY: lint-py-fix
+lint-py-fix: ./envhelp/local.depends ./envhelp/dev-requirements.depends
+	@$(LOCAL_PYTHON_BIN) -m ruff check --fix .
 
 .PHONY: configure
-configure: venv
-	. ${VENV}/activate; ${PACKAGE_NAME} ${ARGS}
+configure: install
+	${ENVHELP_CONFIGURE} ${ARGS}
+
+.PHONY: development
+development: ./envhelp/local.depends
 
 .PHONY: dist
-dist: venv install-dist-dep
-	$(VENV)/python -m build .
-
-.PHONY: install-dist-dep
-install-dist-dep: venv
-	$(VENV)/pip install build
+dist: ./envhelp/local.depends build
 
 .PHONY: distclean
 distclean:
-	rm -fr dist build ${PACKAGE_NAME}.egg-info ${PACKAGE_NAME_FORMATTED}.egg-info
+	@rm -rf ./dist
+	@rm -fr ./build
+	@rm -fr ./$(PACKAGE_NAME).egg-info
+	@rm -fr ./$(PACKAGE_NAME_FORMATTED).egg-info
 
 .PHONY: maintainer-clean
 maintainer-clean:
 	@echo 'This command is intended for maintainers to use; it'
 	@echo 'deletes files that may need special tools to rebuild.'
-	${MAKE} venv-clean
 	${MAKE} clean
 
 .PHONY: install
-install: venv
-	${VENV}/pip install .
+install: ./envhelp/local.depends
+	${LOCAL_PYTHON_BIN} -m pip install .
 
 .PHONY: uninstall
-uninstall: venv
-	${VENV}/pip uninstall -y ${PACKAGE_NAME}
-
-.PHONY: install-dev
-install-dev: venv
-	${VENV}/pip install -r requirements-dev.txt
-
-.PHONY: uninstall-dev
-uninstall-dev: venv
-	${VENV}/pip uninstall -y -r requirements-dev.txt
+uninstall: ./envhelp/local.depends
+	${LOCAL_PYTHON_BIN} -m pip uninstall -y ${PACKAGE_NAME}
 
 .PHONY: install-dep
-install-dep: venv
-	${VENV}/pip install -r requirements.txt
+install-dep: ./envhelp/prod-requirements.depends
 
 .PHONY: uninstall-dep
-uninstall-dep: venv
-	${VENV}/pip uninstall -r requirements.txt
-
-.PHONY: uninstalltest
-uninstalltest: venv
-	${VENV}/pip uninstall -y -r tests/requirements.txt
+uninstall-dep: ./envhelp/venv/pyvenv.cfg
+	${LOCAL_PYTHON_BIN} -m pip uninstall -r requirements.txt
+	rm -f ./envhelp/prod-requirements.depends
 
 .PHONY: installtest
-installtest: venv
-	${VENV}/pip install -r tests/requirements.txt
+installtest:
+	make ./envhelp/local.depends
+	make ./envhelp/test-requirements.depends
+
+.PHONY: uninstalltest
+uninstalltest:
+	$(LOCAL_PYTHON_BIN) -m pip uninstall -y -r requirements/test-requirements.txt
+	@rm -fr ./envhelp/test-requirements.depends
 
 .PHONY: test
-test:
-	. ${VENV}/activate; pytest -s -v tests/
+test: ./envhelp/local.depends ./envhelp/test-requirements.depends
+	$(LOCAL_PYTHON_BIN) -m pytest -m 'not smoke' -s -v tests/
 
 .PHONY: dockertest-clean
 dockertest-clean:
@@ -102,4 +115,37 @@ dockertest-build:
 dockertest-run:
 	docker run -it ${OWNER}/configure-vm-image-tests
 
-include Makefile.venv
+# Environment Helpers
+./envhelp/docs.depends: ./envhelp/local.depends
+	@echo "installing docs dependencies"
+	@./envhelp/venv/bin/pip install -q -r docs/local-requirements.txt
+	@touch ./envhelp/docs.depends
+
+./envhelp/local.depends: ./envhelp/venv/pyvenv.cfg
+	@echo "installing development dependencies"
+	@./envhelp/venv/bin/pip install -q -r requirements/local-requirements.txt
+	@touch ./envhelp/local.depends
+
+./envhelp/dev-requirements.depends:
+	@echo "installing development dependencies"
+	@./envhelp/venv/bin/pip install -q -r requirements/dev-requirements.txt
+	@touch ./envhelp/dev-requirements.depends
+
+./envhelp/test-requirements.depends:
+	@echo "installing test dependencies"
+	@./envhelp/venv/bin/pip install -q -r requirements/test-requirements.txt
+	@touch ./envhelp/test-requirements.depends
+
+./envhelp/prod-requirements.depends:
+	@echo "installing production dependencies"
+	@./envhelp/venv/bin/pip install -q -r requirements/prod-requirements.txt
+	@touch ./envhelp/prod-requirements.depends
+
+./envhelp/smoke-requirements.depends:
+	@echo "installing smoke test dependencies"
+	@./envhelp/venv/bin/pip install -q -r requirements/smoke-test-requirements.txt
+	@touch ./envhelp/smoke-requirements.depends
+
+./envhelp/venv/pyvenv.cfg:
+	@echo "provisioning environment"
+	python3 -m venv ./envhelp/venv
